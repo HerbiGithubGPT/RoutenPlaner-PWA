@@ -109,9 +109,11 @@ function setupAutocomplete(inputId,listId,onSelect,isStop=false){
     timer=setTimeout(async()=>{const origin=isStop?($('start').value.trim()?await getSearchOrigin():await getGpsSearchOrigin()):null;if(t!==token)return;let results=[];
       function show(items){$(listId).replaceChildren();items.forEach(x=>{const b=document.createElement('button');b.className='suggestion';b.textContent=(x.approximate?'Ähnlicher Treffer: ':'')+x.name+(Number.isFinite(x.distanceKm)?' · '+x.distanceKm.toLocaleString('de-DE',{maximumFractionDigits:1})+' km Luftlinie':'');b.onclick=()=>{++token;onSelect(x);$(listId).replaceChildren()};$(listId).append(b)});const extra=document.createElement('button');extra.className='suggestion';extra.textContent='Weitere Treffer suchen (OpenStreetMap / Nominatim)';extra.onclick=async()=>{extra.disabled=true;extra.textContent='Zusatzsuche läuft …';try{const more=await extraLookup(q,origin);if(t!==token||$(inputId).value.trim()!==q)return;results=rankMatches([...results,...more]);show(results);if(!more.length)setStatus('Keine weiteren passenden Treffer. Bitte Suchbegriff ändern.')}catch(e){if(t===token)setStatus(e.message)}finally{extra.disabled=false;extra.textContent='Weitere Treffer suchen (OpenStreetMap / Nominatim)'}};$(listId).append(extra)}
       try{results=await lookup(q,origin)}catch(e){if(t===token)setStatus(e.message)}if(t!==token||$(inputId).value.trim()!==q)return;show(results);
-    },500);
+    },250);
   });
 }
+$('search').addEventListener('focus',()=>{if($('start').value.trim())getSearchOrigin();else getGpsSearchOrigin()});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const f=$('search');f.value=c.dataset.q;f.focus();f.dispatchEvent(new Event('input',{bubbles:true}))});
 setupAutocomplete('search','suggestions',x=>addStop(x.name,x.lat,x.lon),true);
 setupAutocomplete('start','startSuggestions',x=>{state.start=x;originLookup=null;$('start').value=x.name;invalidateMapRoute()});
 $('start').addEventListener('input',()=>{state.start={name:$('start').value,lat:null,lon:null};originLookup=null});
