@@ -67,3 +67,49 @@ footer{padding:15px 20px 26px}
 .map-pin{background:#1765bd;color:white;border:2px solid white;border-radius:50%;height:30px;width:30px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 5px #0005}
 .map-pin.start{background:#168257}.map-pin.end{background:#d34141}
 @media(max-width:600px){#routeMap{height:300px}}
+
+/* ===== v11: Bedienung & Optik ===== */
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid #d8e3ef;box-shadow:0 -4px 18px #153b6018;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.actionbar-inner{max-width:820px;margin:0 auto}
+.actionbar .actions{margin:0;display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.actionbar .actions button{min-height:50px;min-width:0;font-size:1rem;border-radius:13px}
+.actionbar #status{margin:0 0 9px;max-height:28vh;overflow:auto;font-size:.88rem;padding:9px 12px}
+.actionbar #status:empty{display:none}
+.actionbar #status a{padding:8px 0;font-weight:600}
+.result{background:linear-gradient(135deg,#e8f6f1,#eaf2fc);border:1px solid #bfe0d5;border-radius:14px;padding:13px 15px;margin:14px 0 4px}
+.result-main{font-size:1.35rem;font-weight:750;color:#0f5f4d;letter-spacing:-.3px}
+.result-sub{font-size:.8rem;color:#43606f;margin-top:3px;line-height:1.4}
+.stop-leg{font-size:.76rem;color:#0f6a55;font-weight:600}
+.stop-address{font-size:.82rem;color:#465d71}
+.stop-title{font-size:1rem}
+.stop{min-height:68px}
+.stop input[type=checkbox]{width:24px;height:24px}
+.stop-controls button{min-width:40px;min-height:40px;font-size:1rem}
+.stop .drag{font-size:1.3rem;padding:4px}
+button.danger,.tools .danger{background:#ffebeb;color:#a32727}
+.info{margin-top:10px}.info summary{cursor:pointer;font-size:.82rem;color:#5d7186}
+.suggestion{min-height:44px}
+@media(max-width:600px){
+  .stop-controls{gap:3px}.stop-controls button{min-width:38px;min-height:40px;padding:4px}
+  .actionbar .actions button{font-size:.95rem}
+}
+@media(max-width:360px){.stop .drag{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-color-scheme:dark){
+  :root{color:#e3ecf5;background:#0f1923}
+  body{background:#0f1923}
+  header{background:#0f3a6b}
+  .panel,.actionbar{background:#17232f;border-color:#263647;box-shadow:none}
+  .actionbar{background:#17232ff2}
+  input:not([type=checkbox]){background:#0f1923;border-color:#334a60;color:#e3ecf5}
+  .stop,.saved-route,.map-panel{background:#1b2a38;border-color:#2b4054}
+  .stop-title,.intro h1,h2,.more-tools summary,.saved-panel>summary,.map-panel>summary{color:#e3ecf5}
+  .stop-address,.hint,footer,.eyebrow,.result-sub,.summary-hint,.info summary,.saved-info small{color:#9db2c6}
+  .stop button,.tools button,.filebtn,.mic-btn,.saved-actions button{background:#26394b;color:#cfe3f7}
+  .stop .delete,.saved-actions .delete,button.danger{background:#4a2326;color:#ffb4b4}
+  .suggestion{background:#1b2a38;color:#cfe3f7;border-color:#2b4054}
+  #status{background:#1b2a38;color:#e3ecf5}
+  .result{background:#16342f;border-color:#235a4d}.result-main{color:#7fe0c3}.stop-leg{color:#7fe0c3}
+  .intro-icon,.heading span{background:#1b2a38;color:#9cc7f5}
+}
