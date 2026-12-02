@@ -113,4 +113,3 @@ button.danger,.tools .danger{background:#ffebeb;color:#a32727}
   .result{background:#16342f;border-color:#235a4d}.result-main{color:#7fe0c3}.stop-leg{color:#7fe0c3}
   .intro-icon,.heading span{background:#1b2a38;color:#9cc7f5}
 }
-.chips{margin:10px 0 0}.chip{background:#e6f4ee;color:#0f5f4d;border:1px solid #bfe0d5;border-radius:20px;min-height:38px;padding:6px 14px}@media(prefers-color-scheme:dark){.chip{background:#16342f;color:#7fe0c3;border-color:#235a4d}}

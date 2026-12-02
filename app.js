@@ -113,7 +113,6 @@ function setupAutocomplete(inputId,listId,onSelect,isStop=false){
   });
 }
 $('search').addEventListener('focus',()=>{if($('start').value.trim())getSearchOrigin();else getGpsSearchOrigin()});
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const f=$('search');f.value=c.dataset.q;f.focus();f.dispatchEvent(new Event('input',{bubbles:true}))});
 setupAutocomplete('search','suggestions',x=>addStop(x.name,x.lat,x.lon),true);
 setupAutocomplete('start','startSuggestions',x=>{state.start=x;originLookup=null;$('start').value=x.name;invalidateMapRoute()});
 $('start').addEventListener('input',()=>{state.start={name:$('start').value,lat:null,lon:null};originLookup=null});
