@@ -113,3 +113,21 @@ button.danger,.tools .danger{background:#ffebeb;color:#a32727}
   .result{background:#16342f;border-color:#235a4d}.result-main{color:#7fe0c3}.stop-leg{color:#7fe0c3}
   .intro-icon,.heading span{background:#1b2a38;color:#9cc7f5}
 }
+
+/* ===== v12: Hilfe-Link und Textseiten ===== */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.helplink{color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;padding:8px 12px;border:1px solid #ffffff66;border-radius:20px;white-space:nowrap}
+footer a{color:inherit;text-decoration:underline;padding:6px 2px}
+.doc{max-width:780px;margin:0 auto;padding:16px 16px 60px;line-height:1.55}
+.doc h1{font-size:1.6rem;margin:.4em 0 .2em}
+.doc h2{font-size:1.15rem;margin:1.6em 0 .4em;color:#144078}
+.doc h3{font-size:1rem;margin:1.1em 0 .3em}
+.doc p,.doc li{font-size:.98rem}.doc li{margin:.25em 0}
+.doc .box{background:#eef5fd;border:1px solid #cfe0f3;border-radius:12px;padding:10px 14px;margin:12px 0}
+.doc .warn{background:#fff6e5;border-color:#f0d9a8}
+.doc a{color:#1765bd}
+.doc .back{display:inline-block;margin:10px 0;padding:8px 0;font-weight:600}
+.doc kbd{background:#e6edf5;border-radius:5px;padding:1px 6px;font-size:.9em}
+.doc .ph{background:#fff3b0;padding:0 4px;border-radius:4px}
+.doc .stand{color:#5d7186;font-size:.85rem}
+@media(prefers-color-scheme:dark){.doc h2{color:#9cc7f5}.doc .box{background:#17232f;border-color:#263647}.doc .warn{background:#2f2a1a;border-color:#5b4d22}.doc a{color:#8fc1f5}.doc kbd{background:#26394b}.doc .ph{background:#5b4d22;color:#fff}.doc .stand{color:#9db2c6}}
