@@ -59,15 +59,18 @@ function rankMatches(found,limit=6){const seen=new Set();return found.sort((a,b)
 function candidate(q,p,xy,origin){const score=relevance(q,p);if(score<0||!Array.isArray(xy))return null;const x={name:label({properties:p}),lon:Number(xy[0]),lat:Number(xy[1]),score,approximate:searchWords(q).some(w=>!searchWords(Object.values(p).filter(v=>typeof v==='string').join(' ')).some(t=>wordQuality(w,t)>=3)&&!['parking','bahnhof'].includes(w))};if(!validCoords(x)||!x.name)return null;if(validCoords(origin))x.distanceKm=distanceKm(origin,x);return x}
 async function lookup(q,origin=null,limit=6,fast=false){
   const found=[];let success=false;
-  async function fetchMatches(term,bias,box){const u=new URL('https://photon.komoot.io/api/');if(box)u.searchParams.set('bbox',box.map(n=>n.toFixed(5)).join(','));u.searchParams.set('q',term);u.searchParams.set('lang','de');u.searchParams.set('limit','30');if(bias&&validCoords(origin)){u.searchParams.set('lat',String(origin.lat));u.searchParams.set('lon',String(origin.lon))}const r=await fetch(u,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error(r.status===429?'Adressdienst überlastet (zu viele Anfragen) – bitte kurz warten':'Adressdienst nicht erreichbar');const j=await r.json();success=true;for(const f of j.features||[]){const x=candidate(q,f.properties||{},f.geometry?.coordinates,origin);if(x)found.push(x)}}
+  async function fetchMatches(term,bias,box){const u=new URL('https://photon.komoot.io/api/');if(box)u.searchParams.set('bbox',box.map(n=>n.toFixed(5)).join(','));u.searchParams.set('q',term);u.searchParams.set('lang','de');u.searchParams.set('limit','30');if(bias&&validCoords(origin)){u.searchParams.set('lat',String(origin.lat));u.searchParams.set('lon',String(origin.lon))}const r=await fetch(u,{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error(r.status===429?'Adressdienst überlastet (zu viele Anfragen) – bitte kurz warten':'Adressdienst nicht erreichbar');const j=await r.json();success=true;for(const f of j.features||[]){const x=candidate(q,f.properties||{},f.geometry?.coordinates,origin);if(x)found.push(x)}}
   const variants=fast?[searchVariants(q)[0]]:searchVariants(q),specific=searchWords(q).length>1;
   // Umkreissuche: erst nahe Treffer (ca. 17 km), dann schrittweise weiter – so stehen die nächsten Geschäfte zuerst.
+  // Antwortet der Adressdienst nicht (Zeitüberschreitung/Fehler), werden weitere Versuche übersprungen,
+  // damit die Vorschlagsliste (mit „Weitere Treffer suchen“) sofort erscheint statt erst nach Minuten.
+  let down=false;const tf=async(...a)=>{if(down)return;try{await fetchMatches(...a)}catch{down=true}};
   let nearby=false;const need=specific?1:4;
-  if(!fast&&validCoords(origin)){for(const d of [0.15,0.5,1.5]){try{await fetchMatches(variants[0],true,[origin.lon-d*1.6,origin.lat-d,origin.lon+d*1.6,origin.lat+d])}catch{}if(found.length>=need){nearby=true;break}}}
-  if(!nearby)for(const term of variants){try{await fetchMatches(term,!specific)}catch{}if(found.some(x=>x.score>=searchWords(q).length*400)&&!/\b(?:Parkhaus|Tiefgarage)\b/i.test(q))break}
-  if(!fast&&!nearby&&validCoords(origin)&&specific){try{await fetchMatches(variants[0],true)}catch{}}
-  if(!fast&&!nearby&&!found.some(x=>x.score>=searchWords(q).length*300)){for(const term of fuzzyVariants(q)){try{await fetchMatches(term,true)}catch{}if(found.length)break}}
-  if(!success)throw Error('Adressdienst nicht erreichbar');return rankMatches(found,limit);
+  if(!fast&&validCoords(origin)){for(const d of [0.15,0.5,1.5]){await tf(variants[0],true,[origin.lon-d*1.6,origin.lat-d,origin.lon+d*1.6,origin.lat+d]);if(down)break;if(found.length>=need){nearby=true;break}}}
+  if(!nearby)for(const term of variants){await tf(term,!specific);if(found.some(x=>x.score>=searchWords(q).length*400)&&!/\b(?:Parkhaus|Tiefgarage)\b/i.test(q))break}
+  if(!fast&&!nearby&&validCoords(origin)&&specific){await tf(variants[0],true)}
+  if(!fast&&!nearby&&!found.some(x=>x.score>=searchWords(q).length*300)){for(const term of fuzzyVariants(q)){await tf(term,true);if(found.length)break}}
+  if(!success)throw Error('Adressdienst (Photon) antwortet nicht. Bitte „Weitere Treffer suchen“ nutzen oder in einer Minute erneut versuchen.');return rankMatches(found,limit);
 }
 // Nominatim ausschließlich nach ausdrücklichem Klick, niemals als Autocomplete.
 let extraPending=false,lastExtra=0;const extraCache=new Map();
@@ -102,11 +105,11 @@ async function getGpsSearchOrigin(){
   })();
   try{return await gpsSearchPending}finally{gpsSearchPending=null}
 }
-async function getSearchOrigin(){const name=$('start').value.trim();if(!name)return null;if(state.start.name===name&&validCoords(state.start))return state.start;if(originLookup?.name===name)return originLookup.promise;const promise=(async()=>{try{const results=await lookup(name);if(!results.length)return null;const f=results[0];if($('start').value.trim()!==name)return null;state.start={name,lat:f.lat,lon:f.lon};return state.start}catch{return null}})();originLookup={name,promise};return promise}
+async function getSearchOrigin(){const name=$('start').value.trim();if(!name)return null;if(name==='Mein GPS-Standort'&&!validCoords(state.start))return getGpsSearchOrigin();if(state.start.name===name&&validCoords(state.start))return state.start;if(originLookup?.name===name)return originLookup.promise;const promise=(async()=>{try{const results=await lookup(name);if(!results.length)return null;const f=results[0];if($('start').value.trim()!==name)return null;state.start={name,lat:f.lat,lon:f.lon};return state.start}catch{return null}})();originLookup={name,promise};return promise}
 function setupAutocomplete(inputId,listId,onSelect,isStop=false){
   let timer,token=0;
   $(inputId).addEventListener('input',()=>{clearTimeout(timer);const q=$(inputId).value.trim(),t=++token;$(listId).replaceChildren();if(q.length<3)return;
-    timer=setTimeout(async()=>{const origin=isStop?($('start').value.trim()?await getSearchOrigin():await getGpsSearchOrigin()):null;if(t!==token)return;let results=[];
+    timer=setTimeout(async()=>{const origin=isStop?await Promise.race([$('start').value.trim()?getSearchOrigin():getGpsSearchOrigin(),new Promise(r=>setTimeout(()=>r(null),2500))]):null;if(t!==token)return;let results=[];
       function show(items){$(listId).replaceChildren();items.forEach(x=>{const b=document.createElement('button');b.className='suggestion';b.textContent=(x.approximate?'Ähnlicher Treffer: ':'')+x.name+(Number.isFinite(x.distanceKm)?' · '+x.distanceKm.toLocaleString('de-DE',{maximumFractionDigits:1})+' km Luftlinie':'');b.onclick=()=>{++token;onSelect(x);$(listId).replaceChildren()};$(listId).append(b)});const extra=document.createElement('button');extra.className='suggestion';extra.textContent='Weitere Treffer suchen (OpenStreetMap / Nominatim)';extra.onclick=async()=>{extra.disabled=true;extra.textContent='Zusatzsuche läuft …';try{const more=await extraLookup(q,origin);if(t!==token||$(inputId).value.trim()!==q)return;results=rankMatches([...results,...more]);show(results);if(!more.length)setStatus('Keine weiteren passenden Treffer. Bitte Suchbegriff ändern.')}catch(e){if(t===token)setStatus(e.message)}finally{extra.disabled=false;extra.textContent='Weitere Treffer suchen (OpenStreetMap / Nominatim)'}};$(listId).append(extra)}
       try{results=await lookup(q,origin)}catch(e){if(t===token)setStatus(e.message)}if(t!==token||$(inputId).value.trim()!==q)return;show(results);
     },250);
